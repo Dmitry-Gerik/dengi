@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Мой Бюджет</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #18222d);
+      --sec-bg: var(--tg-theme-secondary-bg-color, #212d3b);
+      --text: var(--tg-theme-text-color, #ffffff);
+      --hint: var(--tg-theme-hint-color, #7d8b99);
+      --btn: var(--tg-theme-button-color, #2ea6ff);
+      --btn-text: var(--tg-theme-button-text-color, #ffffff);
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    .card {
+      background-color: var(--sec-bg);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .header-stats {
+      display: flex;
+      justify-content: space-between;
+      text-align: center;
+    }
+    .stat-box h3 { margin: 0; font-size: 20px; }
+    .stat-box p { margin: 4px 0 0; font-size: 12px; color: var(--hint); }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      background: var(--sec-bg);
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0.6;
+    }
+    .tab.active {
+      opacity: 1;
+      background: var(--btn);
+      color: var(--btn-text);
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(125, 139, 153, 0.15);
+    }
+    .row:last-child { border-bottom: none; }
+    .progress-bar {
+      height: 8px;
+      background: rgba(125, 139, 153, 0.2);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--btn);
+      transition: width 0.3s;
+    }
+    .form-group { display: flex; gap: 8px; margin-top: 10px; }
+    select, input, button {
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+    }
+    select, input {
+      background: var(--bg);
+      color: var(--text);
+      flex: 1;
+    }
+    button {
+      background: var(--btn);
+      color: var(--btn-text);
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+    .danger { color: #ff595a; }
+    .success { color: #31b545; }
+  </style>
+</head>
+<body>
+
+  <div id="loader" style="text-align:center; padding: 40px;">Загрузка данных из таблицы...</div>
+
+  <div id="app" class="hidden">
+    <div class="card header-stats">
+      <div class="stat-box">
+        <h3 id="daily-limit">0 ₽</h3>
+        <p>Лимит на день</p>
+      </div>
+      <div class="stat-box">
+        <h3 id="assets-total" class="success">0 ₽</h3>
+        <p>Активы</p>
+      </div>
+      <div class="stat-box">
+        <h3 id="debt-total" class="danger">0 ₽</h3>
+        <p>Долг кредитка</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight: 600; margin-bottom: 6px;">Добавить трату (в неделю)</div>
+      <div class="form-group">
+        <select id="expense-category">
+          <option value="6">Т-Банк</option>
+          <option value="7">ТТС (Проезд)</option>
+          <option value="8">Обеды</option>
+          <option value="9">Кушать</option>
+          <option value="10">Энергетики</option>
+          <option value="11">Никотин</option>
+        </select>
+        <input type="number" id="expense-amount" placeholder="Сумма ₽">
+        <button onclick="addExpense()" id="add-btn">+</button>
+      </div>
+      <button onclick="addFare()" style="width: 100%; margin-top: 8px; opacity: 0.9;">
+        Списать проезд по ТТС (<span id="fare-btn-price">21</span> ₽)
+      </button>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('weekly', this)">Неделя</div>
+      <div class="tab" onclick="switchTab('monthly', this)">Месяц</div>
+      <div class="tab" onclick="switchTab('assets', this)">Активы / Долги</div>
+    </div>
+
+    <div id="tab-weekly" class="card">
+      <div class="row">
+        <span>Остаток на неделю:</span>
+        <strong id="w-left">0 ₽</strong>
+      </div>
+      <div class="progress-bar"><div id="w-progress" class="progress-fill"></div></div>
+      <div style="font-size: 12px; color: var(--hint); margin-bottom: 12px;">
+        Потрачено <span id="w-spent">0</span> ₽ из <span id="w-budget">0</span> ₽
+      </div>
+      <div id="w-list"></div>
+    </div>
+
+    <div id="tab-monthly" class="card hidden">
+      <div class="row">
+        <span>Остаток на месяц:</span>
+        <strong id="m-left">0 ₽</strong>
+      </div>
+      <div class="progress-bar"><div id="m-progress" class="progress-fill"></div></div>
+      <div style="font-size: 12px; color: var(--hint); margin-bottom: 12px;">
+        Потрачено <span id="m-spent">0</span> ₽ из <span id="m-budget">0</span> ₽
+      </div>
+      <div id="m-list"></div>
+    </div>
+
+    <div id="tab-assets" class="card hidden">
+      <div style="font-weight: 600; margin-bottom: 8px;">Мои активы</div>
+      <div id="assets-list" style="margin-bottom: 16px;"></div>
+      
+      <div style="font-weight: 600; margin-bottom: 8px;">Кредитная карта</div>
+      <div class="row"><span>Общий долг:</span><strong id="d-total" class="danger">0 ₽</strong></div>
+      <div class="row"><span>1 за месяц:</span><span id="d-m1">0 ₽</span></div>
+      <div class="row"><span>2 за месяц:</span><span id="d-m2">0 ₽</span></div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxzJ8o5vIxNdC6YLq01Fs8HEvo244vxOR4G52GTEs7cFSxiua-2Xco0pV2LXwgElRtm/exec';
+    let globalFarePrice = 21;
+
+    async function loadData() {
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        renderData(data);
+      } catch (err) {
+        document.getElementById('loader').innerText = 'Ошибка загрузки. Проверьте API_URL.';
+      }
+    }
+
+    function renderData(data) {
+      globalFarePrice = data.farePrice;
+      document.getElementById('fare-btn-price').innerText = globalFarePrice;
+      document.getElementById('daily-limit').innerText = `${data.dailyLimit} ₽`;
+      document.getElementById('assets-total').innerText = `${data.assets.total} ₽`;
+      document.getElementById('debt-total').innerText = `${data.debt.total} ₽`;
+
+      document.getElementById('w-left').innerText = `${data.weekly.left} ₽`;
+      document.getElementById('w-spent').innerText = data.weekly.spent;
+      document.getElementById('w-budget').innerText = data.weekly.budget;
+      document.getElementById('w-progress').style.width = `${Math.min((data.weekly.spent / data.weekly.budget) * 100, 100)}%`;
+      document.getElementById('w-list').innerHTML = data.weekly.expenses.map(item => 
+        `<div class="row"><span>${item.name}</span><strong>${item.amount} ₽</strong></div>`
+      ).join('');
+
+      document.getElementById('m-left').innerText = `${data.monthly.left} ₽`;
+      document.getElementById('m-spent').innerText = data.monthly.spent;
+      document.getElementById('m-budget').innerText = data.monthly.budget;
+      document.getElementById('m-progress').style.width = `${Math.min((data.monthly.spent / data.monthly.budget) * 100, 100)}%`;
+      document.getElementById('m-list').innerHTML = data.monthly.expenses.map(item => 
+        `<div class="row"><span>${item.name}</span><strong>${item.amount} ₽</strong></div>`
+      ).join('');
+
+      document.getElementById('assets-list').innerHTML = data.assets.items.map(item => 
+        `<div class="row"><span>${item.name}</span><strong>${item.amount} ₽</strong></div>`
+      ).join('');
+      document.getElementById('d-total').innerText = `${data.debt.total} ₽`;
+      document.getElementById('d-m1').innerText = `${data.debt.m1} ₽`;
+      document.getElementById('d-m2').innerText = `${data.debt.m2} ₽`;
+
+      document.getElementById('loader').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+    }
+
+    async function sendExpense(row, amount) {
+      tg.HapticFeedback.impactOccurred('medium');
+      document.getElementById('add-btn').innerText = '...';
+      
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ row: row, amount: amount })
+      });
+
+      document.getElementById('expense-amount').value = '';
+      document.getElementById('add-btn').innerText = '+';
+      loadData();
+    }
+
+    function addExpense() {
+      const row = document.getElementById('expense-category').value;
+      const amount = document.getElementById('expense-amount').value;
+      if (!amount || amount <= 0) return;
+      sendExpense(row, amount);
+    }
+
+    function addFare() {
+      sendExpense(7, globalFarePrice);
+    }
+
+    function switchTab(tabName, el) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      
+      ['weekly', 'monthly', 'assets'].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.add('hidden');
+      });
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
