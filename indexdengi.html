@@ -7,14 +7,14 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #17212b);
-      --sec-bg: var(--tg-theme-secondary-bg-color, #232e3c);
-      --text: var(--tg-theme-text-color, #f5f5f5);
-      --hint: var(--tg-theme-hint-color, #708499);
-      --btn: var(--tg-theme-button-color, #5288c1);
+      --bg: var(--tg-theme-bg-color, #13181e);
+      --sec-bg: var(--tg-theme-secondary-bg-color, #1e2630);
+      --text: var(--tg-theme-text-color, #ffffff);
+      --hint: var(--tg-theme-hint-color, #8b9bb0);
+      --btn: var(--tg-theme-button-color, #2ea6ff);
       --btn-text: var(--tg-theme-button-text-color, #ffffff);
-      --danger: #e53935;
-      --success: #43a047;
+      --danger: #ff595a;
+      --success: #31b545;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -22,14 +22,13 @@
       background-color: var(--bg);
       color: var(--text);
       margin: 0;
-      padding: 14px 14px 80px 14px;
+      padding: 16px 16px 85px 16px;
     }
     .card {
       background-color: var(--sec-bg);
       border-radius: 16px;
       padding: 16px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      margin-bottom: 14px;
     }
     .card-title {
       font-size: 13px;
@@ -37,7 +36,7 @@
       letter-spacing: 0.5px;
       color: var(--hint);
       margin-bottom: 12px;
-      font-weight: 600;
+      font-weight: 700;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -48,33 +47,31 @@
       gap: 8px;
       text-align: center;
     }
-    .stat-tile {
-      background: var(--bg);
-      padding: 12px 6px;
+    .stat-box {
+      background: rgba(139, 155, 176, 0.08);
+      padding: 10px 6px;
       border-radius: 12px;
       cursor: pointer;
     }
-    .stat-tile h3 { margin: 0; font-size: 17px; }
-    .stat-tile p { margin: 4px 0 0; font-size: 11px; color: var(--hint); }
+    .stat-box h3 { margin: 0; font-size: 16px; }
+    .stat-box p { margin: 4px 0 0; font-size: 11px; color: var(--hint); }
     .row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 10px 0;
-      border-bottom: 1px solid rgba(125, 139, 153, 0.12);
+      border-bottom: 1px solid rgba(139, 155, 176, 0.12);
     }
     .row:last-child { border-bottom: none; padding-bottom: 0; }
-    .row-left { display: flex; flex-direction: column; }
-    .row-name { font-size: 15px; font-weight: 500; }
-    .row-right { display: flex; align-items: center; gap: 10px; }
-    .amount-val { font-weight: 600; font-size: 15px; }
+    .row:first-child { padding-top: 0; }
+    .val-group { display: flex; align-items: center; gap: 10px; }
     .edit-btn {
-      background: rgba(125, 139, 153, 0.15);
-      border: none;
+      background: rgba(139, 155, 176, 0.15);
       color: var(--text);
+      border: none;
+      border-radius: 8px;
       width: 30px;
       height: 30px;
-      border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -83,32 +80,22 @@
     }
     .progress-bar {
       height: 8px;
-      background: var(--bg);
+      background: rgba(139, 155, 176, 0.2);
       border-radius: 4px;
       overflow: hidden;
       margin: 10px 0;
     }
-    .progress-fill {
-      height: 100%;
-      background: var(--btn);
-      transition: width 0.3s ease;
-    }
-    .quick-form {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+    .progress-fill { height: 100%; background: var(--btn); transition: width 0.3s; }
+    .form-group { display: flex; gap: 8px; }
     select, input {
       background: var(--bg);
       color: var(--text);
-      border: 1px solid rgba(125, 139, 153, 0.2);
-      padding: 11px;
+      border: 1px solid rgba(139, 155, 176, 0.2);
+      padding: 12px;
       border-radius: 12px;
       font-size: 15px;
-      outline: none;
+      width: 100%;
     }
-    select { flex: 1.2; }
-    input { flex: 1; width: 100%; }
     .btn-primary {
       background: var(--btn);
       color: var(--btn-text);
@@ -120,29 +107,16 @@
       cursor: pointer;
       width: 100%;
     }
-    .btn-secondary {
-      background: rgba(82, 136, 193, 0.15);
-      color: var(--btn);
-      border: none;
-      padding: 11px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      width: 100%;
-      margin-top: 8px;
-    }
-    /* Нижнее меню */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
       background: var(--sec-bg);
+      border-top: 1px solid rgba(139, 155, 176, 0.15);
       display: flex;
       justify-content: space-around;
-      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
-      border-top: 1px solid rgba(125, 139, 153, 0.15);
+      padding: 8px 4px 16px 4px;
       z-index: 100;
     }
     .nav-item {
@@ -152,223 +126,186 @@
       font-size: 11px;
       color: var(--hint);
       cursor: pointer;
-      gap: 3px;
+      gap: 4px;
       flex: 1;
     }
     .nav-item.active { color: var(--btn); font-weight: 600; }
-    .nav-icon { font-size: 18px; }
-    /* Модальное окно */
+    .nav-icon { font-size: 20px; }
     .modal-overlay {
       position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0,0,0,0.6);
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
       display: flex;
-      align-items: center;
-      justify-content: center;
+      align-items: flex-end;
       z-index: 200;
-      padding: 20px;
     }
     .modal {
       background: var(--sec-bg);
-      padding: 20px;
-      border-radius: 18px;
       width: 100%;
-      max-width: 340px;
+      border-radius: 20px 20px 0 0;
+      padding: 20px;
+      animation: slideUp 0.2s ease-out;
     }
-    .modal h3 { margin: 0 0 12px; font-size: 17px; }
-    .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .btn-sec { background: rgba(139, 155, 176, 0.15); color: var(--text); }
     .hidden { display: none !important; }
     .danger { color: var(--danger); }
     .success { color: var(--success); }
+    .sync-badge {
+      font-size: 11px;
+      color: var(--hint);
+      text-align: center;
+      margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
 
   <div id="loader" style="text-align:center; padding: 60px 20px; color: var(--hint);">
-    Синхронизация с таблицей...
+    Загрузка таблицы...
   </div>
 
   <div id="app" class="hidden">
+    <div id="sync-status" class="sync-badge hidden">Синхронизация формул с таблицей...</div>
     
     <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
-    <div id="view-home">
+    <div id="page-home">
       <div class="card">
-        <div class="card-title">
-          <span>Сводка (нажмите для правки)</span>
-        </div>
+        <div class="card-title"><span>Сводка</span></div>
         <div class="grid-3">
-          <div class="stat-tile" onclick="openEdit('Лимит на день', 4, 11, currentData.dailyLimit, 'set')">
-            <h3 id="h-daily">0 ₽</h3>
-            <p>На день ✎</p>
+          <div class="stat-box" onclick="switchPage('weekly', document.querySelectorAll('.nav-item')[1])">
+            <h3 id="daily-limit">0 ₽</h3>
+            <p>На день</p>
           </div>
-          <div class="stat-tile" onclick="switchView('assets', document.querySelectorAll('.nav-item')[3])">
-            <h3 id="h-assets" class="success">0 ₽</h3>
+          <div class="stat-box" onclick="switchPage('assets', document.querySelectorAll('.nav-item')[3])">
+            <h3 id="assets-total" class="success">0 ₽</h3>
             <p>Активы</p>
           </div>
-          <div class="stat-tile" onclick="openEdit('Долг по кредитке', 13, 8, currentData.debt.total, 'set')">
-            <h3 id="h-debt" class="danger">0 ₽</h3>
+          <div class="stat-box" id="box-debt">
+            <h3 id="debt-total" class="danger">0 ₽</h3>
             <p>Кредитка ✎</p>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title">Быстрый расход (в неделю)</div>
-        <div class="quick-form">
-          <select id="q-cat"></select>
-          <input type="number" id="q-amount" placeholder="Сумма ₽" inputmode="decimal">
+        <div class="card-title">Быстрая запись расхода</div>
+        <div class="form-group" style="margin-bottom: 10px;">
+          <select id="quick-period" style="flex: 0.8;">
+            <option value="weekly">Неделя</option>
+            <option value="monthly">Месяц</option>
+          </select>
+          <select id="quick-category" style="flex: 1.2;"></select>
         </div>
-        <button class="btn-primary" onclick="quickAdd()" id="q-btn">Добавить трату</button>
-        <button class="btn-secondary" onclick="quickFare()">
-          🚌 Проезд ТТС (<span id="fare-lbl">21</span> ₽)
-        </button>
+        <div class="form-group">
+          <input type="number" id="quick-amount" placeholder="Сумма в ₽" inputmode="decimal">
+          <button class="btn-primary" style="width: auto; padding: 0 24px;" onclick="quickAdd()">+</button>
+        </div>
       </div>
 
       <div class="card">
-        <div class="card-title">
-          <span>Остаток на неделю</span>
-          <span id="h-w-left" style="color: var(--text); font-size: 15px;">0 ₽</span>
+        <div class="card-title">Остатки бюджета (по формулам)</div>
+        <div class="row">
+          <span>На эту неделю:</span>
+          <strong id="home-w-left">0 ₽</strong>
         </div>
-        <div class="progress-bar"><div id="h-w-prog" class="progress-fill"></div></div>
-        <div style="font-size: 12px; color: var(--hint); display: flex; justify-content: space-between;">
-          <span>Потрачено: <b id="h-w-spent">0</b> ₽</span>
-          <span>Бюджет: <b id="h-w-bud">0</b> ₽</span>
+        <div class="row">
+          <span>На этот месяц:</span>
+          <strong id="home-m-left">0 ₽</strong>
         </div>
       </div>
     </div>
 
     <!-- ВКЛАДКА 2: НЕДЕЛЯ -->
-    <div id="view-weekly" class="hidden">
+    <div id="page-weekly" class="hidden">
       <div class="card">
         <div class="card-title">
-          <span>Бюджет на неделю</span>
-          <button class="edit-btn" onclick="openEdit('Бюджет на неделю', 6, 1, currentData.weekly.budget, 'set')">✎</button>
+          <span>Бюджет недели</span>
+          <button class="edit-btn" id="edit-w-budget">✎</button>
         </div>
         <div class="row">
-          <span>Выделено:</span>
-          <strong id="w-bud">0 ₽</strong>
+          <span>Остаток (формула):</span>
+          <strong id="w-left" style="font-size: 18px;">0 ₽</strong>
         </div>
-        <div class="row">
-          <span>Потрачено:</span>
-          <strong id="w-spent">0 ₽</strong>
-        </div>
-        <div class="row">
-          <span>Остаток:</span>
-          <strong id="w-left" class="success">0 ₽</strong>
+        <div class="progress-bar"><div id="w-progress" class="progress-fill"></div></div>
+        <div style="font-size: 12px; color: var(--hint);">
+          Потрачено <span id="w-spent">0</span> ₽ из <span id="w-budget">0</span> ₽
         </div>
       </div>
-
       <div class="card">
-        <div class="card-title">Категории (Неделя)</div>
+        <div class="card-title">Категории недели</div>
         <div id="w-list"></div>
       </div>
     </div>
 
     <!-- ВКЛАДКА 3: МЕСЯЦ -->
-    <div id="view-monthly" class="hidden">
+    <div id="page-monthly" class="hidden">
       <div class="card">
         <div class="card-title">
-          <span>Бюджет на месяц</span>
-          <button class="edit-btn" onclick="openEdit('Бюджет на месяц', 15, 1, currentData.monthly.budget, 'set')">✎</button>
+          <span>Бюджет месяца</span>
+          <button class="edit-btn" id="edit-m-budget">✎</button>
         </div>
         <div class="row">
-          <span>Выделено:</span>
-          <strong id="m-bud">0 ₽</strong>
+          <span>Остаток (формула):</span>
+          <strong id="m-left" style="font-size: 18px;">0 ₽</strong>
         </div>
-        <div class="row">
-          <span>Потрачено:</span>
-          <strong id="m-spent">0 ₽</strong>
-        </div>
-        <div class="row">
-          <span>Остаток:</span>
-          <strong id="m-left" class="success">0 ₽</strong>
+        <div class="progress-bar"><div id="m-progress" class="progress-fill"></div></div>
+        <div style="font-size: 12px; color: var(--hint);">
+          Потрачено <span id="m-spent">0</span> ₽ из <span id="m-budget">0</span> ₽
         </div>
       </div>
-
       <div class="card">
-        <div class="card-title">Категории (Месяц)</div>
+        <div class="card-title">Категории месяца</div>
         <div id="m-list"></div>
       </div>
     </div>
 
     <!-- ВКЛАДКА 4: АКТИВЫ И ДОЛГИ -->
-    <div id="view-assets" class="hidden">
+    <div id="page-assets" class="hidden">
       <div class="card">
         <div class="card-title">
-          <span>Активы (Итого: <span id="a-tot" class="success">0 ₽</span>)</span>
+          <span>Активы (Итого: <span id="a-total-sub" class="success">0</span> ₽)</span>
         </div>
-        <div id="a-list"></div>
+        <div id="assets-list"></div>
       </div>
 
       <div class="card">
         <div class="card-title">Кредитная карта</div>
-        <div class="row">
-          <span>Общий долг</span>
-          <div class="row-right">
-            <strong id="d-tot" class="danger">0 ₽</strong>
-            <button class="edit-btn" onclick="openEdit('Общий долг', 13, 8, currentData.debt.total, 'set')">✎</button>
-          </div>
-        </div>
-        <div class="row">
-          <span>1 за месяц</span>
-          <div class="row-right">
-            <span id="d-m1">0 ₽</span>
-            <button class="edit-btn" onclick="openEdit('1 за месяц', 14, 8, currentData.debt.m1, 'set')">✎</button>
-          </div>
-        </div>
-        <div class="row">
-          <span>2 за месяц</span>
-          <div class="row-right">
-            <span id="d-m2">0 ₽</span>
-            <button class="edit-btn" onclick="openEdit('2 за месяц', 15, 8, currentData.debt.m2, 'set')">✎</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Настройки</div>
-        <div class="row">
-          <span>Цена проезда ТТС</span>
-          <div class="row-right">
-            <strong id="s-fare">21 ₽</strong>
-            <button class="edit-btn" onclick="openEdit('Цена проезда ТТС', 1, 2, currentData.farePrice, 'set')">✎</button>
-          </div>
-        </div>
+        <div id="debt-list"></div>
       </div>
     </div>
 
-  </div>
-
-  <!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ -->
-  <div id="edit-modal" class="modal-overlay hidden">
-    <div class="modal">
-      <h3 id="modal-title">Редактировать</h3>
-      <input type="number" id="modal-input" inputmode="decimal" placeholder="Введите сумму">
-      <div class="modal-actions">
-        <button class="btn-secondary" style="margin:0" onclick="closeModal()">Отмена</button>
-        <button class="btn-primary" style="background: var(--success)" onclick="submitEdit('add')">+ Прибавить</button>
-        <button class="btn-primary" onclick="submitEdit('set')">Заменить</button>
-      </div>
-    </div>
   </div>
 
   <!-- НИЖНЯЯ НАВИГАЦИЯ -->
-  <div class="bottom-nav">
-    <div class="nav-item active" onclick="switchView('home', this)">
+  <nav class="bottom-nav hidden" id="nav-bar">
+    <div class="nav-item active" onclick="switchPage('home', this)">
       <span class="nav-icon">🏠</span>
       <span>Главная</span>
     </div>
-    <div class="nav-item" onclick="switchView('weekly', this)">
+    <div class="nav-item" onclick="switchPage('weekly', this)">
       <span class="nav-icon">📅</span>
       <span>Неделя</span>
     </div>
-    <div class="nav-item" onclick="switchView('monthly', this)">
-      <span class="nav-icon">📆</span>
+    <div class="nav-item" onclick="switchPage('monthly', this)">
+      <span class="nav-icon">📊</span>
       <span>Месяц</span>
     </div>
-    <div class="nav-item" onclick="switchView('assets', this)">
-      <span class="nav-icon">💰</span>
+    <div class="nav-item" onclick="switchPage('assets', this)">
+      <span class="nav-icon">💳</span>
       <span>Активы</span>
+    </div>
+  </nav>
+
+  <!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ -->
+  <div id="edit-modal" class="modal-overlay hidden" onclick="if(event.target === this) closeModal()">
+    <div class="modal">
+      <div style="font-weight: 700; font-size: 17px; margin-bottom: 4px;" id="modal-title">Редактировать</div>
+      <div style="font-size: 13px; color: var(--hint); margin-bottom: 14px;" id="modal-subtitle">Сейчас в таблице: 0 ₽</div>
+      <input type="number" id="modal-input" placeholder="Введите сумму" inputmode="decimal">
+      <div class="modal-actions" id="modal-buttons"></div>
+      <button class="btn-primary btn-sec" style="margin-top: 10px;" onclick="closeModal()">Отмена</button>
     </div>
   </div>
 
@@ -377,143 +314,232 @@
     tg.expand();
 
     const API_URL = 'https://script.google.com/macros/s/AKfycbwU0mQc0AmUqwnOWLXMTEA9gaQ7iQMuc-KVLdy0wds_WBhcNwUVd_qTJWFFqE-S1f2N/exec';
-    let currentData = null;
-    let editTarget = { row: 0, col: 3 };
+    let appData = null;
+    let currentEdit = null;
 
-    const fmt = (n) => Number(parseFloat(n || 0).toFixed(2)) + ' ₽';
+    const fmt = (num) => {
+      const n = parseFloat(num);
+      return isNaN(n) ? '0' : Number(n.toFixed(2)).toLocaleString('ru-RU');
+    };
 
-    async function loadData() {
+    // Мгновенный пересчет всех зависимых формул на экране до ответа сервера
+    function recalculateFormulas() {
+      if (!appData) return;
+
+      // 1. Пересчет недельных трат, остатка и лимита на день (остаток / 7)
+      const wSpent = appData.weekly.expenses.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+      const wBudget = parseFloat(appData.weekly.budget.val) || 0;
+      const wLeft = wBudget - wSpent;
+      appData.weekly.spent = wSpent;
+      appData.weekly.left = wLeft;
+      appData.dailyLimit.val = Math.round(wLeft / 7);
+
+      // 2. Пересчет месячных трат и остатка
+      const mSpent = appData.monthly.expenses.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+      const mBudget = parseFloat(appData.monthly.budget.val) || 0;
+      const mLeft = mBudget - mSpent;
+      appData.monthly.spent = mSpent;
+      appData.monthly.left = mLeft;
+
+      // 3. Пересчет суммы всех активов
+      const assetsSum = appData.assets.items.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+      appData.assets.total = assetsSum;
+    }
+
+    async function loadData(silent = false) {
       try {
-        const res = await fetch(API_URL);
-        currentData = await res.json();
-        renderAll(currentData);
-      } catch (e) {
-        document.getElementById('loader').innerText = 'Ошибка соединения с таблицей.';
+        const res = await fetch(API_URL + '?t=' + Date.now());
+        appData = await res.json();
+        recalculateFormulas();
+        renderAll();
+        if (silent) {
+          document.getElementById('sync-status').classList.add('hidden');
+        }
+      } catch (err) {
+        if (!silent) {
+          document.getElementById('loader').innerText = 'Ошибка загрузки данных. Проверьте интернет или развертывание скрипта.';
+        }
       }
     }
 
-    function renderAll(d) {
+    function renderAll() {
       // Главная
-      document.getElementById('h-daily').innerText = fmt(d.dailyLimit);
-      document.getElementById('h-assets').innerText = fmt(d.assets.total);
-      document.getElementById('h-debt').innerText = fmt(d.debt.total);
-      document.getElementById('fare-lbl').innerText = d.farePrice;
+      document.getElementById('daily-limit').innerText = `${fmt(appData.dailyLimit.val)} ₽`;
+      document.getElementById('assets-total').innerText = `${fmt(appData.assets.total)} ₽`;
+      document.getElementById('debt-total').innerText = `${fmt(appData.debt.total.val)} ₽`;
+      document.getElementById('box-debt').onclick = () => openModal('Долг по кредитке', appData.debt.total.val, appData.debt.total.r, appData.debt.total.c, false);
 
-      document.getElementById('h-w-left').innerText = fmt(d.weekly.left);
-      document.getElementById('h-w-spent').innerText = Number(d.weekly.spent).toFixed(0);
-      document.getElementById('h-w-bud').innerText = Number(d.weekly.budget).toFixed(0);
-      const wPct = d.weekly.budget > 0 ? Math.min((d.weekly.spent / d.weekly.budget) * 100, 100) : 0;
-      document.getElementById('h-w-prog').style.width = wPct + '%';
+      document.getElementById('home-w-left').innerText = `${fmt(appData.weekly.left)} ₽`;
+      document.getElementById('home-m-left').innerText = `${fmt(appData.monthly.left)} ₽`;
 
-      // Выпадающий список быстрого добавления
-      const sel = document.getElementById('q-cat');
-      sel.innerHTML = d.weekly.expenses.map(item => 
-        `<option value="${item.row}">${item.name}</option>`
-      ).join('');
+      updateQuickCategories();
 
       // Неделя
-      document.getElementById('w-bud').innerText = fmt(d.weekly.budget);
-      document.getElementById('w-spent').innerText = fmt(d.weekly.spent);
-      document.getElementById('w-left').innerText = fmt(d.weekly.left);
-      document.getElementById('w-list').innerHTML = d.weekly.expenses.map(item => `
+      document.getElementById('w-left').innerText = `${fmt(appData.weekly.left)} ₽`;
+      document.getElementById('w-spent').innerText = fmt(appData.weekly.spent);
+      document.getElementById('w-budget').innerText = fmt(appData.weekly.budget.val);
+      const wPct = appData.weekly.budget.val > 0 ? (appData.weekly.spent / appData.weekly.budget.val) * 100 : 0;
+      document.getElementById('w-progress').style.width = `${Math.min(Math.max(wPct, 0), 100)}%`;
+      document.getElementById('edit-w-budget').onclick = () => openModal('Бюджет на неделю', appData.weekly.budget.val, appData.weekly.budget.r, appData.weekly.budget.c, false);
+
+      document.getElementById('w-list').innerHTML = appData.weekly.expenses.map(item => `
         <div class="row">
-          <span class="row-name">${item.name}</span>
-          <div class="row-right">
-            <span class="amount-val">${fmt(item.amount)}</span>
-            <button class="edit-btn" onclick="openEdit('${item.name} (Неделя)', ${item.row}, ${item.col}, ${item.amount})">✎</button>
+          <span>${item.name}</span>
+          <div class="val-group">
+            <strong>${fmt(item.amount)} ₽</strong>
+            <button class="edit-btn" onclick="openModal('${item.name} (Неделя)', ${item.amount || 0}, ${item.r}, ${item.c}, true)">✎</button>
           </div>
         </div>
       `).join('');
 
       // Месяц
-      document.getElementById('m-bud').innerText = fmt(d.monthly.budget);
-      document.getElementById('m-spent').innerText = fmt(d.monthly.spent);
-      document.getElementById('m-left').innerText = fmt(d.monthly.left);
-      document.getElementById('m-list').innerHTML = d.monthly.expenses.map(item => `
+      document.getElementById('m-left').innerText = `${fmt(appData.monthly.left)} ₽`;
+      document.getElementById('m-spent').innerText = fmt(appData.monthly.spent);
+      document.getElementById('m-budget').innerText = fmt(appData.monthly.budget.val);
+      const mPct = appData.monthly.budget.val > 0 ? (appData.monthly.spent / appData.monthly.budget.val) * 100 : 0;
+      document.getElementById('m-progress').style.width = `${Math.min(Math.max(mPct, 0), 100)}%`;
+      document.getElementById('edit-m-budget').onclick = () => openModal('Бюджет на месяц', appData.monthly.budget.val, appData.monthly.budget.r, appData.monthly.budget.c, false);
+
+      document.getElementById('m-list').innerHTML = appData.monthly.expenses.map(item => `
         <div class="row">
-          <span class="row-name">${item.name}</span>
-          <div class="row-right">
-            <span class="amount-val">${fmt(item.amount)}</span>
-            <button class="edit-btn" onclick="openEdit('${item.name} (Месяц)', ${item.row}, ${item.col}, ${item.amount})">✎</button>
+          <span>${item.name}</span>
+          <div class="val-group">
+            <strong>${fmt(item.amount)} ₽</strong>
+            <button class="edit-btn" onclick="openModal('${item.name} (Месяц)', ${item.amount || 0}, ${item.r}, ${item.c}, true)">✎</button>
           </div>
         </div>
       `).join('');
 
       // Активы и долги
-      document.getElementById('a-tot').innerText = fmt(d.assets.total);
-      document.getElementById('a-list').innerHTML = d.assets.items.map(item => `
+      document.getElementById('a-total-sub').innerText = fmt(appData.assets.total);
+      document.getElementById('assets-list').innerHTML = appData.assets.items.map(item => `
         <div class="row">
-          <span class="row-name">${item.name}</span>
-          <div class="row-right">
-            <span class="amount-val">${fmt(item.amount)}</span>
-            <button class="edit-btn" onclick="openEdit('${item.name}', ${item.row}, ${item.col}, ${item.amount})">✎</button>
+          <span>${item.name}</span>
+          <div class="val-group">
+            <strong>${fmt(item.amount)} ₽</strong>
+            <button class="edit-btn" onclick="openModal('${item.name}', ${item.amount || 0}, ${item.r}, ${item.c}, false)">✎</button>
           </div>
         </div>
       `).join('');
 
-      document.getElementById('d-tot').innerText = fmt(d.debt.total);
-      document.getElementById('d-m1').innerText = fmt(d.debt.m1);
-      document.getElementById('d-m2').innerText = fmt(d.debt.m2);
-      document.getElementById('s-fare').innerText = fmt(d.farePrice);
+      const debts = [
+        { name: 'Общий долг по кредитке', obj: appData.debt.total, cls: 'danger' },
+        { name: '1 за месяц', obj: appData.debt.m1, cls: '' },
+        { name: '2 за месяц', obj: appData.debt.m2, cls: '' }
+      ];
+      document.getElementById('debt-list').innerHTML = debts.map(d => `
+        <div class="row">
+          <span>${d.name}</span>
+          <div class="val-group">
+            <strong class="${d.cls}">${fmt(d.obj.val)} ₽</strong>
+            <button class="edit-btn" onclick="openModal('${d.name}', ${d.obj.val || 0}, ${d.obj.r}, ${d.obj.c}, false)">✎</button>
+          </div>
+        </div>
+      `).join('');
 
       document.getElementById('loader').classList.add('hidden');
       document.getElementById('app').classList.remove('hidden');
+      document.getElementById('nav-bar').classList.remove('hidden');
     }
 
-    async function sendUpdate(row, col, value, mode) {
+    document.getElementById('quick-period').addEventListener('change', updateQuickCategories);
+
+    function updateQuickCategories() {
+      const period = document.getElementById('quick-period').value;
+      const list = period === 'weekly' ? appData.weekly.expenses : appData.monthly.expenses;
+      const currentSelected = document.getElementById('quick-category').value;
+      document.getElementById('quick-category').innerHTML = list.map((item, idx) =>
+        `<option value="${idx}" ${String(idx) === currentSelected ? 'selected' : ''}>${item.name}</option>`
+      ).join('');
+    }
+
+    // Локальное обновление ячейки перед отправкой на сервер
+    function applyLocalChange(r, c, val, mode) {
+      const apply = (oldVal) => mode === 'add' ? (parseFloat(oldVal) || 0) + val : val;
+
+      if (appData.weekly.budget.r === r && appData.weekly.budget.c === c) appData.weekly.budget.val = apply(appData.weekly.budget.val);
+      if (appData.monthly.budget.r === r && appData.monthly.budget.c === c) appData.monthly.budget.val = apply(appData.monthly.budget.val);
+      if (appData.debt.total.r === r && appData.debt.total.c === c) appData.debt.total.val = apply(appData.debt.total.val);
+      if (appData.debt.m1.r === r && appData.debt.m1.c === c) appData.debt.m1.val = apply(appData.debt.m1.val);
+      if (appData.debt.m2.r === r && appData.debt.m2.c === c) appData.debt.m2.val = apply(appData.debt.m2.val);
+
+      appData.weekly.expenses.forEach(item => { if (item.r === r && item.c === c) item.amount = apply(item.amount); });
+      appData.monthly.expenses.forEach(item => { if (item.r === r && item.c === c) item.amount = apply(item.amount); });
+      appData.assets.items.forEach(item => { if (item.r === r && item.c === c) item.amount = apply(item.amount); });
+
+      recalculateFormulas();
+      renderAll();
+    }
+
+    async function sendUpdate(r, c, val, mode) {
       if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
-      document.getElementById('loader').classList.remove('hidden');
-      document.getElementById('app').classList.add('hidden');
+      
+      // Мгновенно пересчитываем все цифры на экране без экрана загрузки
+      applyLocalChange(r, c, val, mode);
+      document.getElementById('sync-status').classList.remove('hidden');
 
       await fetch(API_URL, {
         method: 'POST',
         mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ row, col, value, mode })
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ r, c, val, mode })
       });
 
-      setTimeout(loadData, 900);
+      // Подтягиваем точные значения формул из Google Таблицы в фоне
+      setTimeout(() => loadData(true), 1200);
     }
 
     function quickAdd() {
-      const row = parseInt(document.getElementById('q-cat').value);
-      const val = parseFloat(document.getElementById('q-amount').value);
-      if (!val || val <= 0) return;
-      document.getElementById('q-amount').value = '';
-      sendUpdate(row, 3, val, 'add');
+      const period = document.getElementById('quick-period').value;
+      const idx = document.getElementById('quick-category').value;
+      const amount = parseFloat(document.getElementById('quick-amount').value);
+      if (!amount || amount <= 0) return;
+
+      const item = period === 'weekly' ? appData.weekly.expenses[idx] : appData.monthly.expenses[idx];
+      document.getElementById('quick-amount').value = '';
+      sendUpdate(item.r, item.c, amount, 'add');
     }
 
-    function quickFare() {
-      const fareRow = currentData.weekly.expenses.find(x => x.name.toLowerCase().includes('ттс'))?.row || 7;
-      sendUpdate(fareRow, 3, currentData.farePrice, 'add');
-    }
-
-    function openEdit(title, row, col, currentVal) {
-      editTarget = { row, col };
+    function openModal(title, currentVal, r, c, allowAdd) {
+      currentEdit = { r, c };
       document.getElementById('modal-title').innerText = title;
-      document.getElementById('modal-input').value = currentVal || '';
+      document.getElementById('modal-subtitle').innerText = `Сейчас в таблице: ${fmt(currentVal)} ₽`;
+      document.getElementById('modal-input').value = '';
+
+      const btns = document.getElementById('modal-buttons');
+      if (allowAdd) {
+        btns.innerHTML = `
+          <button class="btn-primary" onclick="submitModal('add')">+ Прибавить</button>
+          <button class="btn-primary btn-sec" onclick="submitModal('set')">Заменить на это</button>
+        `;
+      } else {
+        btns.innerHTML = `
+          <button class="btn-primary" style="grid-column: span 2;" onclick="submitModal('set')">Сохранить новое значение</button>
+        `;
+      }
+
       document.getElementById('edit-modal').classList.remove('hidden');
-      document.getElementById('modal-input').focus();
+      setTimeout(() => document.getElementById('modal-input').focus(), 100);
     }
 
     function closeModal() {
       document.getElementById('edit-modal').classList.add('hidden');
     }
 
-    function submitEdit(mode) {
+    function submitModal(mode) {
       const val = parseFloat(document.getElementById('modal-input').value);
       if (isNaN(val)) return;
       closeModal();
-      sendUpdate(editTarget.row, editTarget.col, val, mode);
+      sendUpdate(currentEdit.r, currentEdit.c, val, mode);
     }
 
-    function switchView(viewName, el) {
+    function switchPage(pageId, el) {
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       el.classList.add('active');
-      ['home', 'weekly', 'monthly', 'assets'].forEach(v => {
-        document.getElementById('view-' + v).classList.add('hidden');
+      ['home', 'weekly', 'monthly', 'assets'].forEach(p => {
+        document.getElementById(`page-${p}`).classList.add('hidden');
       });
-      document.getElementById('view-' + viewName).classList.remove('hidden');
+      document.getElementById(`page-${pageId}`).classList.remove('hidden');
     }
 
     loadData();
